@@ -7,13 +7,13 @@
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700&family=Fira+Code:wght@400;500&display=swap" rel="stylesheet">
     <style>
         :root {
-            --bg-color: #0a0f0d;
-            --surface-color: #121a17;
+            --bg-color: #050806;
+            --surface-color: #0d1410;
             --accent-color: #2ea043;
-            --accent-glow: rgba(46, 160, 67, 0.15);
+            --accent-glow: rgba(46, 160, 67, 0.2);
             --text-main: #e6edf3;
             --text-muted: #8b949e;
-            --border-color: #212f28;
+            --border-color: #1a261e;
         }
 
         * {
@@ -21,6 +21,7 @@
             padding: 0;
             box-sizing: border-box;
             font-family: 'Inter', sans-serif;
+            cursor: none; /* Custom cursor ke liye */
         }
 
         body {
@@ -30,26 +31,33 @@
             overflow-x: hidden;
         }
 
-        /* --- Animations --- */
-        @keyframes fadeUp {
-            from { opacity: 0; transform: translateY(30px); }
-            to { opacity: 1; transform: translateY(0); }
+        /* --- Custom Cursor --- */
+        .cursor {
+            width: 8px;
+            height: 8px;
+            background-color: var(--accent-color);
+            border-radius: 50%;
+            position: fixed;
+            top: 0;
+            left: 0;
+            pointer-events: none;
+            z-index: 9999;
+            transform: translate(-50%, -50%);
         }
 
-        @keyframes glowPulse {
-            0% { box-shadow: 0 0 20px var(--accent-glow); }
-            50% { box-shadow: 0 0 40px rgba(46, 160, 67, 0.4); }
-            100% { box-shadow: 0 0 20px var(--accent-glow); }
+        .cursor-follower {
+            width: 40px;
+            height: 40px;
+            border: 1px solid rgba(46, 160, 67, 0.5);
+            border-radius: 50%;
+            position: fixed;
+            top: 0;
+            left: 0;
+            pointer-events: none;
+            z-index: 9998;
+            transform: translate(-50%, -50%);
+            transition: width 0.3s, height 0.3s, background-color 0.3s;
         }
-
-        .animate-up {
-            animation: fadeUp 0.8s cubic-bezier(0.16, 1, 0.3, 1) forwards;
-            opacity: 0;
-        }
-        
-        .delay-1 { animation-delay: 0.1s; }
-        .delay-2 { animation-delay: 0.2s; }
-        .delay-3 { animation-delay: 0.3s; }
 
         /* --- Navbar --- */
         nav {
@@ -57,14 +65,14 @@
             justify-content: space-between;
             align-items: center;
             padding: 20px 5%;
-            background-color: rgba(10, 15, 13, 0.8);
+            background-color: rgba(5, 8, 6, 0.8);
             backdrop-filter: blur(10px);
             border-bottom: 1px solid var(--border-color);
             position: fixed;
             width: 100%;
             top: 0;
             z-index: 1000;
-            animation: fadeUp 0.8s ease forwards;
+            opacity: 0;
         }
 
         .logo {
@@ -94,21 +102,6 @@
             color: var(--accent-color);
         }
 
-        .nav-links a::after {
-            content: '';
-            position: absolute;
-            width: 0;
-            height: 2px;
-            bottom: -5px;
-            left: 0;
-            background-color: var(--accent-color);
-            transition: width 0.3s ease;
-        }
-
-        .nav-links a:hover::after {
-            width: 100%;
-        }
-
         .btn {
             background-color: var(--accent-color);
             color: #fff;
@@ -119,13 +112,30 @@
             font-size: 0.9rem;
             transition: all 0.3s ease;
             border: 1px solid var(--accent-color);
-            cursor: pointer;
+            position: relative;
+            overflow: hidden;
+            z-index: 1;
+        }
+
+        .btn::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 0%;
+            height: 100%;
+            background-color: #fff;
+            transition: width 0.3s ease;
+            z-index: -1;
         }
 
         .btn:hover {
-            background-color: transparent;
             color: var(--accent-color);
-            box-shadow: 0 0 15px var(--accent-glow);
+            border-color: var(--accent-color);
+        }
+
+        .btn:hover::before {
+            width: 100%;
         }
 
         /* --- Hero Section --- */
@@ -144,11 +154,11 @@
         }
 
         .hero-text h1 {
-            font-size: 4rem;
+            font-size: 4.5rem;
             line-height: 1.1;
             margin-bottom: 20px;
             font-weight: 700;
-            letter-spacing: -1px;
+            letter-spacing: -2px;
         }
 
         .hero-text h1 span {
@@ -176,7 +186,7 @@
             border-radius: 20px;
             object-fit: cover;
             border: 2px solid var(--accent-color);
-            animation: glowPulse 4s infinite;
+            box-shadow: 0 0 40px var(--accent-glow);
             position: relative;
             z-index: 2;
             object-position: center 20%;
@@ -193,8 +203,9 @@
         }
 
         .section-header h2 {
-            font-size: 2.5rem;
+            font-size: 3rem;
             color: var(--text-main);
+            letter-spacing: -1px;
         }
 
         .section-header h2 span {
@@ -216,29 +227,12 @@
             transition: all 0.4s cubic-bezier(0.16, 1, 0.3, 1);
             position: relative;
             overflow: hidden;
-        }
-
-        .card::before {
-            content: '';
-            position: absolute;
-            top: 0;
-            left: 0;
-            width: 100%;
-            height: 100%;
-            background: radial-gradient(800px circle at var(--mouse-x) var(--mouse-y), rgba(46, 160, 67, 0.1), transparent 40%);
-            opacity: 0;
-            transition: opacity 0.3s;
-            pointer-events: none;
+            transform-style: preserve-3d;
         }
 
         .card:hover {
-            transform: translateY(-8px);
-            border-color: rgba(46, 160, 67, 0.5);
-            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
-        }
-
-        .card:hover::before {
-            opacity: 1;
+            border-color: var(--accent-color);
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5), 0 0 20px var(--accent-glow);
         }
 
         .card h3 {
@@ -248,12 +242,14 @@
             display: flex;
             align-items: center;
             gap: 10px;
+            transform: translateZ(20px);
         }
 
         .card p, .card li {
             color: var(--text-muted);
             font-size: 1rem;
             margin-bottom: 10px;
+            transform: translateZ(10px);
         }
 
         .card ul {
@@ -293,14 +289,20 @@
                 padding-top: 120px;
                 padding-bottom: 50px;
             }
-            .hero-text h1 { font-size: 3rem; }
+            .hero-text h1 { font-size: 3.5rem; }
             .hero-text p { margin: 0 auto 30px; }
             .nav-links { display: none; }
             .hero-image { width: 300px; height: 350px; }
+            .cursor, .cursor-follower { display: none; } /* Mobile par cursor nahi */
+            * { cursor: auto; }
         }
     </style>
 </head>
 <body>
+
+    <!-- Custom Cursor -->
+    <div class="cursor"></div>
+    <div class="cursor-follower"></div>
 
     <!-- Navigation -->
     <nav>
@@ -315,30 +317,30 @@
 
     <!-- Hero Section -->
     <section class="hero" id="home">
-        <div class="hero-text animate-up delay-1">
-            <p class="animate-up delay-1">&gt; Hello World, I am</p>
-            <h1 class="animate-up delay-2">Syed Shaheer.<br><span>Web Developer.</span></h1>
-            <p class="animate-up delay-3">Currently pursuing my BSCS at NUML. I build modern, aesthetically pleasing, and high-performance web applications.</p>
-            <a href="#projects" class="btn animate-up delay-3">Explore My Work</a>
+        <div class="hero-text">
+            <p class="hero-subtitle">&gt; Hello World, I am</p>
+            <h1 class="hero-title">Syed Shaheer.<br><span>Web Developer.</span></h1>
+            <p class="hero-desc">Currently pursuing my BSCS at NUML. I build modern, aesthetically pleasing, and high-performance web applications.</p>
+            <a href="#projects" class="btn hero-btn">Explore My Work</a>
         </div>
-        <div class="hero-image-container animate-up delay-2">
-            <img src="https://github.com/shaheerhu01-create/shaheerhu01-create.github.io/blob/main/the-batman-era-was-never-really-over-2i.jpg?raw=true" alt="Syed Shaheer" class="hero-image">
+        <div class="hero-image-container">
+            <img src="https://github.com/shaheerhu01-create/shaheerhu01-create.github.io/blob/main/the-batman-era-was-never-really-over-2i.jpg?raw=true" alt="Syed Shaheer" class="hero-image gsap-img">
         </div>
     </section>
 
     <!-- Skills & Education Section -->
     <section id="skills">
-        <div class="section-header animate-up">
-            <h2>My <span>Arsenal</span></h2>
+        <div class="section-header">
+            <h2 class="gsap-fade">My <span>Arsenal</span></h2>
         </div>
         <div class="grid-container">
-            <div class="card animate-up delay-1">
+            <div class="card gsap-card">
                 <h3>🎓 Education</h3>
                 <p><strong>National University of Modern Languages (NUML)</strong></p>
                 <p style="margin-top: 10px; color: var(--accent-color);">Bachelor of Science in Computer Science (BSCS)</p>
             </div>
 
-            <div class="card animate-up delay-2">
+            <div class="card gsap-card">
                 <h3>⚡ Skills</h3>
                 <ul>
                     <li>HTML5 & CSS3 (Web Design)</li>
@@ -348,7 +350,7 @@
                 </ul>
             </div>
             
-            <div class="card animate-up delay-3">
+            <div class="card gsap-card">
                 <h3>🚀 Focus</h3>
                 <p>Passionate about turning ideas into practical digital experiences through clean development and creative problem-solving.</p>
             </div>
@@ -357,11 +359,11 @@
 
     <!-- Projects Section -->
     <section id="projects">
-        <div class="section-header animate-up">
-            <h2>Featured <span>Projects</span></h2>
+        <div class="section-header">
+            <h2 class="gsap-fade">Featured <span>Projects</span></h2>
         </div>
         <div class="grid-container">
-            <div class="card animate-up delay-1" style="grid-column: 1 / -1; text-align: center;">
+            <div class="card gsap-card" style="grid-column: 1 / -1; text-align: center;">
                 <h3 style="justify-content: center; font-size: 1.8rem;">Fitness App <span style="font-size: 1rem; background: rgba(46,160,67,0.2); color: var(--accent-color); padding: 4px 10px; border-radius: 20px; margin-left: 10px;">In Progress</span></h3>
                 <p style="max-width: 600px; margin: 20px auto;">A comprehensive health monitoring and fitness tracking web application designed to help users reach their goals.</p>
             </div>
@@ -374,16 +376,116 @@
         <p style="margin-top: 10px;">shaheerhu01@gmail.com | <a href="https://github.com/shaheerhu01-create" style="color: var(--accent-color); text-decoration: none;">GitHub</a></p>
     </footer>
 
-    <!-- Mouse tracking script for card glow effect -->
+    <!-- GSAP Library CDN -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/ScrollTrigger.min.js"></script>
+
     <script>
+        // --- 1. Custom Cursor Logic ---
+        const cursor = document.querySelector('.cursor');
+        const follower = document.querySelector('.cursor-follower');
+        
+        let mouseX = 0, mouseY = 0;
+        let followerX = 0, followerY = 0;
+
+        window.addEventListener('mousemove', (e) => {
+            mouseX = e.clientX;
+            mouseY = e.clientY;
+            // Cursor ko turant move karein
+            gsap.to(cursor, { x: mouseX, y: mouseY, duration: 0.1, ease: "power2.out" });
+        });
+
+        // Follower ko smooth banayein
+        gsap.ticker.add(() => {
+            followerX += (mouseX - followerX) * 0.1;
+            followerY += (mouseY - followerY) * 0.1;
+            gsap.set(follower, { x: followerX, y: followerY });
+        });
+
+        // Hover effects on buttons/links
+        document.querySelectorAll('a, .btn, .card').forEach(el => {
+            el.addEventListener('mouseenter', () => {
+                gsap.to(follower, { scale: 1.5, backgroundColor: 'rgba(46, 160, 67, 0.1)', borderColor: 'transparent', duration: 0.3 });
+                gsap.to(cursor, { scale: 0, duration: 0.3 });
+            });
+            el.addEventListener('mouseleave', () => {
+                gsap.to(follower, { scale: 1, backgroundColor: 'transparent', borderColor: 'rgba(46, 160, 67, 0.5)', duration: 0.3 });
+                gsap.to(cursor, { scale: 1, duration: 0.3 });
+            });
+        });
+
+        // --- 2. GSAP Load Animations ---
+        const tl = gsap.timeline();
+
+        tl.to("nav", { opacity: 1, duration: 1, ease: "power3.out" })
+          .from(".hero-subtitle", { y: 30, opacity: 0, duration: 0.8, ease: "power3.out" }, "-=0.5")
+          .from(".hero-title", { y: 50, opacity: 0, duration: 1, ease: "power3.out" }, "-=0.6")
+          .from(".hero-desc", { y: 20, opacity: 0, duration: 0.8, ease: "power3.out" }, "-=0.6")
+          .from(".hero-btn", { y: 20, opacity: 0, duration: 0.8, ease: "power3.out" }, "-=0.6")
+          .from(".gsap-img", { scale: 0.8, opacity: 0, duration: 1.2, ease: "elastic.out(1, 0.7)" }, "-=1");
+
+        // --- 3. Scroll Animations (ScrollTrigger) ---
+        gsap.registerPlugin(ScrollTrigger);
+
+        // Headings Reveal
+        gsap.utils.toArray('.gsap-fade').forEach(header => {
+            gsap.from(header, {
+                scrollTrigger: {
+                    trigger: header,
+                    start: "top 80%",
+                },
+                y: 50,
+                opacity: 0,
+                duration: 1,
+                ease: "power3.out"
+            });
+        });
+
+        // Cards Reveal
+        gsap.utils.toArray('.gsap-card').forEach((card, i) => {
+            gsap.from(card, {
+                scrollTrigger: {
+                    trigger: card,
+                    start: "top 85%",
+                },
+                y: 60,
+                opacity: 0,
+                duration: 0.8,
+                delay: i * 0.1, // Stagger effect
+                ease: "power3.out"
+            });
+        });
+
+        // --- 4. 3D Tilt Effect on Cards ---
         document.querySelectorAll('.card').forEach(card => {
-            card.onmousemove = e => {
+            card.addEventListener('mousemove', (e) => {
                 const rect = card.getBoundingClientRect();
                 const x = e.clientX - rect.left;
                 const y = e.clientY - rect.top;
-                card.style.setProperty('--mouse-x', `${x}px`);
-                card.style.setProperty('--mouse-y', `${y}px`);
-            }
+                
+                const centerX = rect.width / 2;
+                const centerY = rect.height / 2;
+                
+                const rotateX = ((y - centerY) / centerY) * -10; // Max 10 degrees tilt
+                const rotateY = ((x - centerX) / centerX) * 10;
+                
+                gsap.to(card, {
+                    rotateX: rotateX,
+                    rotateY: rotateY,
+                    transformPerspective: 1000,
+                    duration: 0.5,
+                    ease: "power2.out"
+                });
+            });
+            
+            card.addEventListener('mouseleave', () => {
+                gsap.to(card, {
+                    rotateX: 0,
+                    rotateY: 0,
+                    duration: 0.5,
+                    ease: "power2.out"
+                });
+            });
         });
     </script>
 </body>
